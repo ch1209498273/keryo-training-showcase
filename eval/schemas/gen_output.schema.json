@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "出题 Agent 批次输出结构契约（脱敏参考）",
+  "description": "模型输出必须先通过四道服务端硬闸才可进入人工审核队列；任何硬失败 → 整批 degraded=true 降级回退，不拼盘。",
+  "type": "object",
+  "required": ["batch_id", "requested", "usage", "questions"],
+  "properties": {
+    "batch_id": { "type": "string" },
+    "mode": {
+      "enum": ["agent", "workflow"],
+      "description": "agent=Tool-use 链路；workflow=降级回退的既有确定性链路"
+    },
+    "requested": {
+      "type": "object",
+      "description": "请求的题型配比规格，闸④按此核对",
+      "properties": {
+        "single": { "type": "integer", "minimum": 0 },
+        "multiple": { "type": "integer", "minimum": 0 },
+        "judge": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "description": "计量与对账口径：看板读快照计价，不读现价",
+      "properties": {
+        "calls": { "type": "integer", "minimum": 1 },
+        "prompt_tokens": { "type": "integer" },
+        "completion_tokens": { "type": "integer" }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["qid", "type", "stem", "options", "answer", "explanation", "citations"],
+        "properties": {
+          "qid": { "type": "string" },
+          "type": { "enum": ["single", "multiple", "judge"] },
+          "stem": { "type": "string", "description": "题干；闸③在此扫描禁忌词" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "answer": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "正确答案下标；闸①校验：single 恰 1 个，multiple ≥ 2，judge 恰 1 个"
+          },
+          "explanation": { "type": "string" },
+          "citations": {
+            "type": "array",
+            "minItems": 1,
+            "description": "逐字引用；闸②校验 quote 去空白后必须命中讲义切片原文",
+            "items": {
+              "type": "object",
+              "required": ["fragment_id", "quote"],
+              "properties": {
+                "fragment_id": { "type": "string" },
+                "quote": { "type": "string" }
+              }
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "description": "模型自报置信度；低于阈值仅打 aiReviewFlag 软标记，不硬拦截"
+          }
+        }
+      }
+    }
+  }
+}

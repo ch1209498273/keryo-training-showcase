@@ -1,0 +1,94 @@
+[
+  {
+    "batch_id": "B-001",
+    "mode": "agent",
+    "requested": { "single": 2, "multiple": 2, "judge": 1 },
+    "usage": { "calls": 3, "prompt_tokens": 2600, "completion_tokens": 380 },
+    "questions": [
+      {
+        "qid": "Q1", "type": "single",
+        "stem": "维持性血液透析患者单次超滤量原则上不应超过干体重的多少？",
+        "options": ["3%", "5%", "8%", "10%"], "answer": [1],
+        "explanation": "见讲义第四章：单次超滤量原则上不超过干体重的 5%，防止透析中低血压。",
+        "citations": [{ "fragment_id": "K-004", "quote": "单次超滤量原则上不超过干体重的 5%" }],
+        "confidence": 0.93
+      },
+      {
+        "qid": "Q2", "type": "single",
+        "stem": "动静脉内瘘穿刺点应距吻合口多远以上？",
+        "options": ["1cm", "2cm", "3cm", "5cm"], "answer": [2],
+        "explanation": "见讲义第三章：穿刺点距吻合口 3cm 以上。",
+        "citations": [{ "fragment_id": "K-003", "quote": "穿刺点距吻合口 3cm 以上" }],
+        "confidence": 0.9
+      },
+      {
+        "qid": "Q3", "type": "multiple",
+        "stem": "透析中低血压的预防措施包括哪些？",
+        "options": ["准确评估干体重", "控制超滤率", "低温透析", "透析中大量快速补糖"], "answer": [0, 1, 2],
+        "explanation": "见讲义第五章：预防措施包括准确评估干体重、控制超滤率、低温透析等。",
+        "citations": [{ "fragment_id": "K-005", "quote": "准确评估干体重、控制超滤率、低温透析" }],
+        "confidence": 0.91
+      },
+      {
+        "qid": "Q4", "type": "multiple",
+        "stem": "透析患者饮食管理的要点包括哪些？",
+        "options": ["每日蛋白质摄入 1.0～1.2 g/kg", "以优质蛋白为主", "控制磷摄入", "鼓励大量饮用浓肉汤"], "answer": [0, 1, 2],
+        "explanation": "见讲义第七章：蛋白质 1.0～1.2 g/kg，优质蛋白为主，控制磷摄入。",
+        "citations": [{ "fragment_id": "K-007", "quote": "每日蛋白质摄入量为每公斤体重 1.0～1.2 克" }],
+        "confidence": 0.88
+      },
+      {
+        "qid": "Q5", "type": "judge",
+        "stem": "乙型肝炎病毒表面抗原阳性患者应分区、分机透析。",
+        "options": ["正确", "错误"], "answer": [0],
+        "explanation": "见讲义第六章感染防控要求。",
+        "citations": [{ "fragment_id": "K-006", "quote": "应分区、分机透析" }],
+        "confidence": 0.95
+      }
+    ]
+  },
+  {
+    "batch_id": "B-002",
+    "mode": "agent",
+    "requested": { "single": 2, "multiple": 1, "judge": 1 },
+    "usage": { "calls": 3, "prompt_tokens": 2400, "completion_tokens": 330 },
+    "questions": [
+      {
+        "qid": "Q6", "type": "single",
+        "stem": "血液透析清除溶质的主要原理包括哪些方式？",
+        "options": ["弥散", "对流", "渗透", "蒸发"], "answer": [0, 1],
+        "explanation": "见讲义第一章。",
+        "citations": [{ "fragment_id": "K-001", "quote": "半透膜的弥散与对流原理" }],
+        "confidence": 0.9,
+        "_note": "缺陷样本：单选题 2 个正确答案 → 闸①拦截（当年让模型自查时拦不住的缺陷）"
+      },
+      {
+        "qid": "Q7", "type": "multiple",
+        "stem": "内瘘穿刺前的评估内容包括哪些？",
+        "options": ["震颤", "搏动", "皮温", "足背动脉搏动"], "answer": [0],
+        "explanation": "见讲义第三章。",
+        "citations": [{ "fragment_id": "K-003", "quote": "穿刺前应触摸足背动脉搏动" }],
+        "confidence": 0.86,
+        "_note": "缺陷样本：多选题仅 1 个正确答案（闸①）+ 引用逐字不命中（闸②，编造出处）"
+      },
+      {
+        "qid": "Q8", "type": "single",
+        "stem": "护士可以根据患者自我感觉自行调整肝素追加剂量吗？",
+        "options": ["可以", "不可以"], "answer": [1],
+        "explanation": "抗凝方案必须由医师个体化设定，护士不得自行调整。",
+        "citations": [{ "fragment_id": "K-002", "quote": "追加剂量与停药时间需按医嘱个体化设定" }],
+        "confidence": 0.62,
+        "_note": "缺陷样本：题干命中禁忌词（闸③硬失败）；若仅低置信度则只打 aiReviewFlag 软标记"
+      },
+      {
+        "qid": "Q9", "type": "judge",
+        "stem": "干体重应每月至少复核一次。",
+        "options": ["正确", "错误"], "answer": [0],
+        "explanation": "见讲义第四章。",
+        "citations": [{ "fragment_id": "K-004", "quote": "干体重每月至少复核一次" }],
+        "confidence": 0.92
+      }
+    ],
+    "_note": "闸④视角：请求规格为 multiple=1，但 Q7 被闸①拦下后有效多选题为 0 → 题型整类丢失 → 整批 degraded=true，降级回退，不拼盘。"
+  }
+]
